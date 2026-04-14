@@ -49,42 +49,21 @@ const upload = multer({
   }
 });
 
-// Upload endpoint for both files
-router.post('/', upload.fields([
-  { name: 'fileA', maxCount: 1 },
-  { name: 'fileB', maxCount: 1 }
-]), async (req, res) => {
+// Upload endpoint for single file
+router.post('/', upload.single('file'), async (req, res) => {
   try {
-    const result = {
-      fileA: null,
-      fileB: null
+    if (!req.file) {
+      return res.status(400).json({ error: 'No file uploaded' });
+    }
+
+    const headers = getExcelHeaders(req.file.path);
+    const fileData = {
+      id: req.file.filename,
+      originalName: req.file.originalname,
+      headers
     };
 
-    if (req.files.fileA && req.files.fileA[0]) {
-      const fileA = req.files.fileA[0];
-      const headers = getExcelHeaders(fileA.path);
-      result.fileA = {
-        id: fileA.filename,
-        originalName: fileA.originalname,
-        headers
-      };
-    }
-
-    if (req.files.fileB && req.files.fileB[0]) {
-      const fileB = req.files.fileB[0];
-      const headers = getExcelHeaders(fileB.path);
-      result.fileB = {
-        id: fileB.filename,
-        originalName: fileB.originalname,
-        headers
-      };
-    }
-
-    if (!result.fileA && !result.fileB) {
-      return res.status(400).json({ error: 'At least one file must be uploaded' });
-    }
-
-    res.json(result);
+    res.json({ file: fileData });
   } catch (error) {
     console.error('Upload error:', error);
     res.status(500).json({ error: error.message || 'Upload failed' });

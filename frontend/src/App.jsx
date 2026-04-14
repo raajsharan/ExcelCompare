@@ -38,11 +38,11 @@ function App() {
       const data = await response.json();
 
       if (fileType === 'A') {
-        setFileA(data.fileA);
-        setFileAData({ id: data.fileA.id, headers: data.fileA.headers });
+        setFileA(data.file);
+        setFileAData({ id: data.file.id, headers: data.file.headers });
       } else {
-        setFileB(data.fileB);
-        setFileBData({ id: data.fileB.id, headers: data.fileB.headers });
+        setFileB(data.file);
+        setFileBData({ id: data.file.id, headers: data.file.headers });
       }
 
       setError(null);
