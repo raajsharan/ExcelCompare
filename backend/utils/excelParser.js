@@ -1,5 +1,19 @@
 const XLSX = require('xlsx');
-const fs = require('fs');
+
+function getFirstWorksheet(workbook) {
+  if (!workbook || !Array.isArray(workbook.SheetNames) || workbook.SheetNames.length === 0) {
+    throw new Error('The uploaded Excel file has no worksheets');
+  }
+
+  const sheetName = workbook.SheetNames[0];
+  const worksheet = workbook.Sheets[sheetName];
+
+  if (!worksheet) {
+    throw new Error('Unable to read the first worksheet in the uploaded file');
+  }
+
+  return worksheet;
+}
 
 /**
  * Parse an Excel file and return headers and row data
@@ -11,8 +25,7 @@ function parseExcelFile(filePath) {
   const workbook = XLSX.readFile(filePath);
 
   // Get the first sheet
-  const sheetName = workbook.SheetNames[0];
-  const worksheet = workbook.Sheets[sheetName];
+  const worksheet = getFirstWorksheet(workbook);
 
   // Convert to JSON with header row
   const jsonData = XLSX.utils.sheet_to_json(worksheet);
@@ -32,8 +45,7 @@ function parseExcelFile(filePath) {
  */
 function getExcelHeaders(filePath) {
   const workbook = XLSX.readFile(filePath, { sheetRows: 1 });
-  const sheetName = workbook.SheetNames[0];
-  const worksheet = workbook.Sheets[sheetName];
+  const worksheet = getFirstWorksheet(workbook);
   const jsonData = XLSX.utils.sheet_to_json(worksheet);
 
   return jsonData.length > 0 ? Object.keys(jsonData[0]) : [];

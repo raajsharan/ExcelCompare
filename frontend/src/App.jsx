@@ -22,7 +22,8 @@ function App() {
 
   const handleFileUpload = async (file, fileType) => {
     const formData = new FormData();
-    formData.append(fileType === 'A' ? 'fileA' : 'fileB', file);
+    // Backend upload route expects "file"; keep this consistent for both inputs.
+    formData.append('file', file);
 
     try {
       const response = await fetch(`${API_URL}/upload`, {

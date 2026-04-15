@@ -49,17 +49,48 @@ const upload = multer({
   }
 });
 
+function resolveUploadedFile(req) {
+  // Primary path for current frontend implementation.
+  if (req.file) {
+    return req.file;
+  }
+
+  // Backward-compatible handling for clients sending fileA/fileB or multipart arrays.
+  if (req.files) {
+    if (Array.isArray(req.files) && req.files.length > 0) {
+      return req.files[0];
+    }
+    if (req.files.file && req.files.file[0]) {
+      return req.files.file[0];
+    }
+    if (req.files.fileA && req.files.fileA[0]) {
+      return req.files.fileA[0];
+    }
+    if (req.files.fileB && req.files.fileB[0]) {
+      return req.files.fileB[0];
+    }
+  }
+
+  return null;
+}
+
 // Upload endpoint for single file
-router.post('/', upload.single('file'), async (req, res) => {
+router.post('/', upload.fields([
+  { name: 'file', maxCount: 1 },
+  { name: 'fileA', maxCount: 1 },
+  { name: 'fileB', maxCount: 1 }
+]), async (req, res) => {
   try {
-    if (!req.file) {
+    const uploadedFile = resolveUploadedFile(req);
+
+    if (!uploadedFile) {
       return res.status(400).json({ error: 'No file uploaded' });
     }
 
-    const headers = getExcelHeaders(req.file.path);
+    const headers = getExcelHeaders(uploadedFile.path);
     const fileData = {
-      id: req.file.filename,
-      originalName: req.file.originalname,
+      id: uploadedFile.filename,
+      originalName: uploadedFile.originalname,
       headers
     };
 
